@@ -4,7 +4,11 @@ const paths = ['/', '/components.html', '/patterns.html', '/explore.html', '/gui
 for (const theme of ['light', 'dark']) for (const path of paths) {
   test(`automated accessibility ${theme} ${path}`, async ({ page }) => {
     await page.addInitScript(value => localStorage.setItem('tvw-theme', value), theme);
-    await page.goto(path); await page.locator('html').evaluate((node,value) => node.dataset.tvwTheme=value,theme);
+    await page.goto(path);
+    // localized.html has no stylesheet link: its CSS arrives asynchronously via components/page.js, and
+    // axe can otherwise audit the unstyled page. The save button is revealed only after `await ready`.
+    if (path.startsWith('/examples/localized.html')) await expect(page.locator('#locale-save')).toBeVisible();
+    await page.locator('html').evaluate((node,value) => node.dataset.tvwTheme=value,theme);
     await page.addScriptTag({ path: process.env.AXE_CORE_PATH || require.resolve('axe-core/axe.min.js') });
     const results = await page.evaluate(async () => (await axe.run(document, { runOnly: { type:'tag', values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'] } })).violations.map(({ id, help, nodes }) => ({ id,help,nodes:nodes.map(({ target,failureSummary })=>({target,failureSummary})) })));
     expect(results).toEqual([]);
