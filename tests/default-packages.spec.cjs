@@ -12,7 +12,11 @@ test('desktop navigation scrolls independently by wheel and keyboard', async ({ 
   await sidebar.getByRole('link', { name: 'Accessibility', exact: true }).focus();
   await expect(sidebar.getByRole('link', { name: 'Accessibility', exact: true })).toBeInViewport();
   expect(await page.evaluate(() => scrollY)).toBe(before);
-  await sidebar.focus(); await page.keyboard.press('Home'); await page.keyboard.press('PageDown');
+  await sidebar.focus(); await page.keyboard.press('Home');
+  // Let the Home scroll settle: Firefox 162+ chains a key press sent mid-animation to the document.
+  await expect.poll(() => sidebar.evaluate(el => el.scrollTop)).toBe(0);
+  await page.keyboard.press('PageDown');
+  await expect.poll(() => sidebar.evaluate(el => el.scrollTop)).toBeGreaterThan(100);
   expect(await page.evaluate(() => scrollY)).toBe(before);
   await sidebar.getByRole('link', { name: 'Accessibility', exact: true }).click();
   await expect(page).toHaveURL(/#accessibility$/);
