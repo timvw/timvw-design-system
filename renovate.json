@@ -2,5 +2,28 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Inline npm tool versions installed by the CI workflow",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/checks\\.yml$/"
+      ],
+      "matchStrings": [
+        "(?<depName>@playwright/test)@(?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "datasourceTemplate": "npm"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "The Playwright container image and @playwright/test must stay in lockstep",
+      "groupName": "playwright",
+      "matchPackageNames": [
+        "mcr.microsoft.com/playwright",
+        "@playwright/test"
+      ]
+    }
   ]
 }

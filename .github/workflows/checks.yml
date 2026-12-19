@@ -14,7 +14,7 @@ jobs:
   verify:
     runs-on: ubuntu-24.04
     container:
-      image: mcr.microsoft.com/playwright:v1.57.0-noble@sha256:3bed4b1a12f2338642f3d8cba28e291deef3c66bd4a964bbeb3e57bbff511dbd
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
       options: --ipc=host
     timeout-minutes: 15
     steps:
@@ -22,6 +22,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
+      # Newer Playwright images (e.g. v1.66.1) no longer ship python3; the scripts and the
+      # Playwright webServer need it, so provision it explicitly.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
       - name: Static integrity and release tests
         run: |
           python3 scripts/build-css.py --check
@@ -30,8 +35,10 @@ jobs:
           python3 scripts/check-site.py
           python3 -m unittest discover -s scripts -p 'test_*.py'
       - name: Install isolated browser test tools
+        # Keep @playwright/test on the same version as the container image above;
+        # Renovate updates both together (see renovate.json).
         run: |
-          npm install --prefix "$RUNNER_TEMP/tvw-checks" --no-save @playwright/test@1.57.0 axe-core@4.10.3
+          npm install --prefix "$RUNNER_TEMP/tvw-checks" --no-save @playwright/test@1.66.1 axe-core@4.10.3
       - name: Browser workflows and visual regressions
         env:
           VISUAL_TESTS: 'true'
