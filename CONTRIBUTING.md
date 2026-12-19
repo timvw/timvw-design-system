@@ -37,7 +37,7 @@ The project has no application build step. GitHub Actions installs pinned browse
 
 ## Browser automation
 
-`tests/browser.config.cjs` runs the browser-native suite and complete workflows with Playwright 1.66.1. CI provisions its tools outside the repository. For local automation, provide `@playwright/test` from an isolated tooling directory through `NODE_PATH` (or set `PLAYWRIGHT_TEST_MODULE` to its entry point), then run the Playwright CLI with `test --config tests/browser.config.cjs`. The configuration starts a local Python HTTP server if needed. Visual checks are enabled with `VISUAL_TESTS=true` and require the pinned Linux baseline environment; other operating systems can run the behavior checks.
+`tests/browser.config.cjs` runs the browser-native suite and complete workflows with Playwright 1.57.0. CI provisions its tools outside the repository. For local automation, provide `@playwright/test` from an isolated tooling directory through `NODE_PATH` (or set `PLAYWRIGHT_TEST_MODULE` to its entry point), then run the Playwright CLI with `test --config tests/browser.config.cjs`. The configuration starts a local Python HTTP server if needed. Visual checks are enabled with `VISUAL_TESTS=true` and require the pinned Linux baseline environment; other operating systems can run the behavior checks.
 
 Run `python3 scripts/check-site.py` for local links and archived checksums. Keep `catalog.json` and the static cards in `explore.html` synchronized when adding components. The static catalogue remains readable without JavaScript.
 
